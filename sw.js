@@ -1,7 +1,9 @@
 // Stores the app itself for offline use. Change VERSION whenever a file listed here changes.
 // The clips live in their own cache, managed by app.js.
-const VERSION = "limber-app-4";
-const FILES = ["./", "index.html", "style.css", "app.js", "manifest.webmanifest", "icons/180.png", "icons/192.png", "icons/512.png"];
+const VERSION = "limber-app-8";
+importScripts("exercises.js");
+const FILES = ["./", "index.html", "style.css", "start.js", "exercises.js", "dial.js", "plan.js", "app.js", "manifest.webmanifest", "icons/180.png", "icons/192.png", "icons/512.png",
+  ...Object.values(EX).map(e => "thumbs/" + e.clip + ".jpg")];
 self.addEventListener("install", e => e.waitUntil(caches.open(VERSION)
   .then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys()

@@ -4,58 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Limber</title>
-<meta name="theme-color" content="#f3f3f1">
-<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#081812">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Limber">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/180.png">
 <link rel="icon" href="icons/192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main id="home" class="screen">
-  <div>
-    <h1>Limber</h1>
-    <p class="lead">Phone check: three exercises, just under 3 minutes.</p>
-    <ol id="list"></ol>
-  </div>
-  <div class="foot">
-    <p id="saved" role="status">Saving clips to this device…</p>
-    <button id="start" class="primary" disabled>Start</button>
-  </div>
-</main>
-
-<main id="session" class="screen" hidden>
-  <div id="stage"><video muted playsinline></video><video muted playsinline></video></div>
-  <section id="panel">
-    <div id="bars" aria-hidden="true"></div>
-    <div id="words">
-      <p id="phase"></p>
-      <h2 id="name" aria-live="polite"></h2>
-      <p id="cue"></p>
-    </div>
-    <p id="time" role="timer"></p>
-    <p id="next"></p>
-    <div id="controls">
-      <button id="back">Back</button>
-      <button id="pause" class="primary">Pause</button>
-      <button id="skip">Skip</button>
-    </div>
-    <button id="quit">End session</button>
-  </section>
-</main>
-
-<main id="done" class="screen" hidden>
-  <div>
-    <h1 id="doneTitle"></h1>
-    <p class="lead">What this device managed:</p>
-    <dl id="report"></dl>
-    <p>Sound can't be checked automatically. Did you hear a tone at each change?</p>
-  </div>
-  <div class="foot"><button id="again" class="primary">Back to start</button></div>
-</main>
-<script src="app.js"></script>
+<canvas id="dial" aria-hidden="true"></canvas><div id="word" aria-hidden="true"></div><div id="app"></div>
+<script src="start.js"></script>
 </body>
 </html>
