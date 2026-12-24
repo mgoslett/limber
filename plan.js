@@ -6,10 +6,10 @@ const GOALS={journey:{n:"My journey"},hips:{n:"Hips",pic:"butterfly"},legs:{n:"L
 const STYLES={Zen:"Long, quiet holds",Dojo:"Mostly holds, some movement",Samurai:"Keeps you moving"};
 const MIN=60,MAX=300,FIRST=5,GAP=10,SWAP=8;
 const today=(d=new Date())=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
-/* len, style, goal: last choices. easy: whether easy mode is on. mode: exercises he's set to "easy" or "full" himself. nudge, ease: how he says it feels.
-   pref: times he's asked to keep. habit: runs of the same change. passed: how often an exercise is swapped out. log: sessions done. plan: today's list.
+/* len, style, goal: last choices. easy: whether easy mode is on. mode: exercises he’s set to "easy" or "full" himself. nudge, ease: how he says it feels.
+   pref: times he’s asked to keep. habit: runs of the same change. passed: how often an exercise is swapped out. log: sessions done. plan: today’s list.
    going: a session cut short. tests: every flexibility check, oldest first. part: a check half done today. asked: the day the check was last put off. best: longest streak.
-   opened: full versions the last check brought within reach that he hasn't tried yet */
+   opened: full versions the last check brought within reach that he hasn’t tried yet */
 const M=Object.assign({len:15,style:"Dojo",goal:"journey",easy:true,mode:{},nudge:0,ease:0,pref:{},habit:{},passed:{},log:[],plan:null,going:null,tests:[],part:null,asked:0,best:0,opened:[]},read());
 /* names used by earlier versions */
 M.style={Calm:"Zen",Standard:"Dojo",Dynamic:"Samurai"}[M.style]||M.style;if(!STYLES[M.style])M.style="Dojo";if(!GOALS[M.goal])M.goal="journey";
@@ -52,7 +52,7 @@ const ver=k=>full(k)?k:ver(EX[k].easy);
 const MAIN=Object.keys(EX).filter(k=>!EX[k].of),TWO=MAIN.filter(k=>EX[k].easy);
 const within=(t=lastTest())=>t?TWO.filter(k=>reach(k,t)):[];
 /* Three stages, from the old martial arts idea of shu, ha, ri. They follow how many full versions are within reach. */
-const STAGES=[{n:"Shu",s:"守",t:"Learn the form",c:"Follow each stretch as it's shown. Easier versions stand in where you need them."},{n:"Ha",s:"破",t:"Make it your own",c:"The basics are yours. Fuller versions are taking over."},{n:"Ri",s:"離",t:"Move freely",c:"Almost everything is within reach. Keep it that way."}];
+const STAGES=[{n:"Shu",s:"守",t:"Learn the form",c:"Follow each stretch as it’s shown. Easier versions stand in where you need them."},{n:"Ha",s:"破",t:"Make it your own",c:"The basics are yours. Fuller versions are taking over."},{n:"Ri",s:"離",t:"Move freely",c:"Almost everything is within reach. Keep it that way."}];
 const stage=()=>{const p=within().length/TWO.length;return p<.4?0:p<.85?1:2};
 /* the nearest answer that would bring something new within reach, looking in the tightest areas first */
 function nextStep(){if(!M.tests.length)return null;const s=score(lastTest()),o=[];for(const c of TEST){const l=level(c.id);for(let n=l+1;n<5;n++){const got=TWO.filter(k=>EX[k].need[0]===c.id&&!reach(k)&&n+M.nudge>=EX[k].need[1]);if(got.length){o.push({c,l,n,got,w:(n-l)*30+s[c.a]-got.length*4});break}}}
@@ -66,8 +66,9 @@ function saveTest(ans){const old=lastTest(),was=old?within(old):[];M.nudge=0;M.e
 function neglected(){const t={hips:0,legs:0,shoulders:0,back:0},since=Date.now()-7*864e5,w=tightest(),s=M.tests.length?score(lastTest()):null;for(const l of M.log)if(l.at>since)for(const a in t)t[a]+=l.areas[a]||0;
  return Object.keys(t).sort((a,b)=>w.includes(b)-w.includes(a)||(s?t[a]+s[a]*6-t[b]-s[b]*6:t[a]-t[b])).slice(0,2)}
 /* names: for the screen, has: what counts as on target, share: how much of the session should be */
+const inOrder=a=>Object.keys(AREA).filter(x=>a.includes(x)); /* so the areas are always named in the same order */
 function focus(){const g=M.goal;if(g==="all")return{names:[],has:()=>false,share:0};if(g!=="journey")return{names:[GOALS[g].n],has:k=>EX[k].tag.includes(g),share:.85};
- const n=neglected();return{names:n.map(x=>AREA[x]),has:k=>n.includes(EX[k].a),share:.6}}
+ const n=neglected();return{names:inOrder(n).map(x=>AREA[x]),has:k=>n.includes(EX[k].a),share:.6}}
 function pick(keys,w){let t=0;const ws=keys.map(k=>t+=w(k)),r=Math.random()*t;return keys[ws.findIndex(x=>x>=r)]}
 const usable=have=>MAIN.filter(k=>!have||have(ver(k)));
 

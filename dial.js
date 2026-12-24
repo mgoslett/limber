@@ -1,5 +1,5 @@
 "use strict";
-const $=(q,r=document)=>r.querySelector(q),app=$("#app"),cv=$("#dial"),cx=cv.getContext("2d"),word=$("#word"),sealEl=$("#seal");
+const $=(q,r=document)=>r.querySelector(q),app=$("#app"),cv=$("#dial"),cx=cv.getContext("2d"),word=$("#word");
 const CALM=matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 /* ---------- the dial: one brushstroke that carries through every screen ---------- */
@@ -37,21 +37,37 @@ function paintOn(g,x,y,f0,f1,r,a,warm=0){if(f1-f0<.002||a<=0||r<=0)return;const 
  const put=(c,k)=>{if(k<.01)return;g.globalAlpha=G*a*k;g.drawImage(stroke(c),x-w/2,y-w/2,w,w)};put(IVO,1-warm);put(GOLD,warm);g.restore()}
 const paint=(f0,f1,r,a,warm)=>paintOn(cx,D.x,D.y,f0,f1,r,a,warm);
 
-/* the big swoosh that opens the app. Its circle is 370 across the middle of a 1080 square, a little below centre. */
-const swoosh=new Image();swoosh.src="img/swoosh.webp";
-/* the leading edge while it's being painted: forty bristles across the brush, some trailing behind */
+/* ---------- the opening: just under five seconds ----------
+   The brush touches down with a ripple, sweeps slowly round and runs dry, flicking ink as it goes.
+   The name opens out letter by letter inside it, the whole thing takes one breath, then it becomes the dial. */
+const swoosh=new Image(),halo=new Image();swoosh.src="img/swoosh.webp";halo.src="img/swoosh-glow.webp"; /* its circle is 370 across the middle of a 1080 square, a little below centre */
+const LAND=.2,GO=.6,LIFT=3,NAME=2.2,BREATH=3.35,END=4.75,HUB={x:0,y:0,r:0},smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
+const headAt=t=>t<GO?0:.02+.98*smooth((t-GO)/(LIFT-GO)); /* how far round the brush has got */
+/* the leading edge: forty bristles across the brush, some trailing behind */
 const LAG=Array.from({length:40},(_,i)=>{const n=x=>{const v=Math.sin(x*78.233)*43758.5453;return v-Math.floor(v)};return .55*n(i>>1)+.45*n(i+60)});
-function bristles(r,f){cx.beginPath();LAG.forEach((l,i)=>{const n=i?r*(.74+i*.013):0,e=i<39?r*(.74+(i+1)*.013)+.4:r*1.75,t=A0+SP*(f-l*.085*Math.min(1,f*5)*(1-f*f)),b=A0-.16;cx.moveTo(D.x+Math.cos(b)*n,D.y+Math.sin(b)*n);cx.arc(D.x,D.y,e,b,t);cx.arc(D.x,D.y,n,t,b,true);cx.closePath()});cx.clip()}
-function inked(f,a){if(a<.01||f<=0||!swoosh.naturalWidth)return;const z=D.r/370,w=1080*z;cx.save();cx.globalAlpha=a;if(f<1)bristles(D.r,f);cx.drawImage(swoosh,D.x-540*z,D.y-560*z,w,w);cx.restore()}
+function uncover(r,f,t){const toe=A0+.02,z=r*.19*(1-(1-clamp((t-LAND)/.42))**3);cx.beginPath();cx.moveTo(HUB.x+Math.cos(toe)*r+z,HUB.y+Math.sin(toe)*r);cx.arc(HUB.x+Math.cos(toe)*r,HUB.y+Math.sin(toe)*r,z,0,TAU);
+ if(f>0)LAG.forEach((l,i)=>{const n=i?r*(.84+i*.008):0,e=i<39?r*(.84+(i+1)*.008)+.4:r*1.75,a=A0+SP*(f-l*.075*Math.min(1,f*6)*(1-f*f)),b=A0-.04;if(a<=b)return;cx.moveTo(HUB.x+Math.cos(b)*n,HUB.y+Math.sin(b)*n);cx.arc(HUB.x,HUB.y,e,b,a);cx.arc(HUB.x,HUB.y,n,a,b,true);cx.closePath()});cx.clip()}
+/* flecks of ink: when each leaves the brush, where from, and where it settles */
+const FLECKS=(()=>{const R=rnd(29),o=[];for(let i=0;i<46;i++){const toe=i<9,f=toe?0:i<18?.86+.14*R():.12+.74*R(),side=R()<.68?1:-1,far=.15+.05*R()+R()**2.4*.26;let at=LAND+.1+R()*.06;if(!toe){at=GO;while(headAt(at)<f)at+=.01}
+  const a0=A0+SP*f,a1=toe?a0+(R()-.62)*.62:a0+(.04+.2*R())*(i<18?1.5:1),r1=1+(side<0?-Math.min(far,.23):far);o.push({at,x0:Math.cos(a0),y0:Math.sin(a0),x1:Math.cos(a1)*r1,y1:Math.sin(a1)*r1,z:.5+R()**3.4*3,a:.55+.45*R(),d:.45+.35*R(),k:1+R()*.7,w:R()*3})}return o})();
+function inked(t,a){if(a<.01||!t||!swoosh.naturalWidth)return;if(mode==="open"||!CALM)HUB.x=D.x,HUB.y=D.y,HUB.r=D.r;
+ const f=headAt(t),r=HUB.r,z=r/370,w=1080*z,br=t>BREATH?Math.sin(Math.PI*clamp((t-BREATH)/(END-BREATH+.15))):0,put=c=>cx.drawImage(c,HUB.x-540*z,HUB.y-560*z,w,w);
+ glow(HUB.x,HUB.y,r*(1.75+.25*br),[54,122,94],a*(.26*smooth(t/2.4)+.16*br));
+ cx.save();if(!CALM){const k=1+.04*br,q=-.16*(1-smooth(t/(LIFT+.3)));cx.translate(HUB.x,HUB.y);cx.rotate(q);cx.scale(k,k);cx.translate(-HUB.x,-HUB.y)}
+ const tx=HUB.x+Math.cos(A0)*r,ty=HUB.y+Math.sin(A0)*r;
+ if(!CALM)for(const d of[0,.16]){const q=(t-LAND-d)/1.3;if(q>0&&q<1){cx.beginPath();cx.arc(tx,ty,r*(.1+.62*(1-(1-q)**3)),0,TAU);cx.lineWidth=1.6*(1-q)+.3;cx.strokeStyle=rgba(IVO,a*(d?.16:.34)*(1-q)**1.5);cx.stroke()}}
+ cx.save();if(f<1)uncover(r,f,t);if(halo.naturalWidth){cx.globalAlpha=a*(.22+.26*br);put(halo)}cx.globalAlpha=a;put(swoosh);cx.restore();
+ cx.fillStyle=rgba(IVO,1);for(const p of FLECKS){const q=clamp((t-p.at)/p.d);if(q<=0)continue;const e=CALM?1:1-(1-q)**3,s=p.z*r/150*(CALM?1:.35+.65*e);cx.globalAlpha=a*p.a*Math.min(1,q*(CALM?1:4));cx.beginPath();cx.ellipse(HUB.x+r*(p.x0+(p.x1-p.x0)*e),HUB.y+r*(p.y0+(p.y1-p.y0)*e),s*p.k,s,p.w,0,TAU);cx.fill()}
+ cx.restore()}
 
 function draw(now){
  const dt=Math.min(.05,(now-last)/1000||.016);last=now;const k=1-Math.exp(-dt*7),k2=1-Math.exp(-dt*(mode==="session"?14:6));
- if(mode==="open"&&ready(now))opening(openT+=Math.min(dt,.034));
- else if(mode!=="open")ink*=Math.exp(-dt*9);
+ if(mode==="open"&&ready(now))opening(openT+=dt);
+ else if(mode!=="open")ink*=Math.exp(-dt*(CALM?9:6));
  for(const p of["x","y","r","warn","band","gap","a"])D[p]+=(T[p]-D[p])*(CALM?1:k);
  if(mode!=="open"){D.head+=(T.head-D.head)*(CALM?1:k2);D.lit+=(T.lit-D.lit)*(CALM?1:k2)}
  cx.clearRect(0,0,W,H);if(D.r<4)return requestAnimationFrame(draw);
- inked(inkTo,ink);
+ inked(inkTo,ink);cx.globalAlpha=1;
  const on=IVO,hi=mix(IVO,GOLD,D.warn),r=D.r;cx.globalAlpha=D.a;
  if(D.breath>0)glow(D.x,D.y,r*(1.02+.3*D.breath),IVO,.02+.07*D.breath);
  if(track)paint(0,1,r,.13);
@@ -60,18 +76,15 @@ function draw(now){
  pulses=pulses.filter(p=>now-p.t<p.d);for(const p of pulses){const q=clamp((now-p.t)/p.d),o=1-(1-q)**3;arc(0,1,r+8+o*46,1+5*(1-q),rgba(p.c,.7*(1-q)))}
  if(inner&&inner.length>1)for(const s of inner)s.f0+=(s.t0-s.f0)*(CALM?1:k),s.f1+=(s.t1-s.f1)*(CALM?1:k),arc(s.f0+.004,s.f1-.004,r-15,2.4,rgba(on,s.done?.95:.24)),s.p>0&&!s.done&&arc(s.f0+.004,s.f0+.004+(s.f1-s.f0-.008)*s.p,r-15,2.4,rgba(on,.95));
  if(mark!=null){const a=A0+SP*mark;cx.beginPath();cx.arc(D.x+Math.cos(a)*(r-17),D.y+Math.sin(a)*(r-17),3.4,0,TAU);cx.fillStyle="#d2543f";cx.fill()}
- if(D.hot>.02){const a=A0+SP*D.head;glow(D.x+Math.cos(a)*r,D.y+Math.sin(a)*r,30,hi,.34*D.hot)}
+ if(D.hot>.02){const a=A0+SP*D.head;glow(D.x+Math.cos(a)*r,D.y+Math.sin(a)*r,24,hi,.18*D.hot)}
  cx.globalAlpha=1;requestAnimationFrame(draw)}
 /* The intro runs on frames actually shown, not on the clock, so a slow start can't eat the beginning of it.
    It waits for the page to be on screen, the swoosh to be loaded and drawing to be steady, for up to a second or so. */
 function ready(now){if(openT)return true;if(document.hidden||W<50){openAt=now;return false}calm=now-(ready.was||now)<40?calm+1:0;ready.was=now;const t=now-openAt;return t>350&&calm>5&&swoosh.complete||t>1800}
 /* where the intro sits; worked out again if the screen changes size while it plays, as an iPhone does on launch */
-function spot(){const t={x:W/2,y:H*.45,r:Math.min(150,W*.36)};Object.assign(T,t);Object.assign(D,t);word.style.top=t.y+"px";sealEl.style.left=t.x+t.r*.78+"px";sealEl.style.top=t.y+t.r*.83+"px";sealEl.style.width=t.r*.54+"px"}
-/* One breath: the brush lands, sweeps round and runs dry; the name comes up out of the dark; the seal is pressed. */
-function opening(t){
- if(CALM)t=t<1.1?2:9;
- ink=clamp(t/.12);inkTo=t<.16?.045*(t/.16):.045+.955*ease(clamp((t-.24)/1.3));
- if(t>.95)word.classList.add("in");if(t>1.6)sealEl.classList.add("in");if(t>2.75)reveal()}
-function reveal(){if(opened)return;opened=true;inkTo=1;D.head=D.lit=0;word.classList.add("in","out");sealEl.classList.add("in","out");land();shown()}
+function spot(){const t={x:W/2,y:H*.45,r:Math.min(150,W*.36)};Object.assign(T,t);Object.assign(D,t);word.style.top=t.y+"px"}
+function opening(t){ink=1;inkTo=t;if(t>NAME)word.classList.add("in");if(t>END)reveal()}
+/* a tap skips straight here, so whatever hasn't been painted yet is finished off first */
+function reveal(){if(opened)return;opened=true;inkTo=Math.max(inkTo,LIFT+.6);D.head=D.lit=0;word.classList.add("out");land();shown()}
 function playOpening(){clearInterval(timer);opened=false;app.innerHTML='<div style="flex:1"></div>';app.className="";mode="open";track=0;pulses=[];mark=inner=null;sweep=-1;openT=calm=ink=inkTo=0;ready.was=0;Object.assign(T,{warn:0,a:1,band:0});spot();Object.assign(D,T,{head:0,lit:0,hot:0,breath:0});bandsFn=()=>[];
- word.className=sealEl.className="";void word.offsetWidth;openAt=performance.now()}
+ word.className="";void word.offsetWidth;openAt=performance.now()}
