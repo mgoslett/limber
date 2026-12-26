@@ -57,7 +57,8 @@ const MAIN=Object.keys(EX).filter(k=>!EX[k].of),TWO=MAIN.filter(k=>EX[k].easy);
 const within=(t=lastTest())=>t?TWO.filter(k=>reach(k,t)):[];
 /* Three stages, from the old martial arts idea of shu, ha, ri. They follow how many full versions are within reach. */
 const STAGES=[{n:"Shu",s:"守",t:"Learn the form",c:"Follow each stretch as it’s shown. Easier versions stand in where you need them."},{n:"Ha",s:"破",t:"Make it your own",c:"The basics are yours. Fuller versions are taking over."},{n:"Ri",s:"離",t:"Move freely",c:"Almost everything is within reach. Keep it that way."}];
-const stage=()=>{const p=within().length/TWO.length;return p<.4?0:p<.85?1:2};
+/* the share of full versions it takes to reach the second and third. Set so that adding exercises on 26 December 2026 moved nobody down. */
+const RUNG=[.36,.84],stage=()=>{const p=within().length/TWO.length;return p<RUNG[0]?0:p<RUNG[1]?1:2};
 /* the nearest answer that would bring something new within reach, looking in the tightest areas first */
 function nextStep(){if(!M.tests.length)return null;const s=score(lastTest()),o=[];for(const c of TEST){const l=level(c.id);for(let n=l+1;n<5;n++){const got=TWO.filter(k=>EX[k].need[0]===c.id&&!reach(k)&&n+M.nudge>=EX[k].need[1]);if(got.length){o.push({c,l,n,got,w:(n-l)*30+s[c.a]-got.length*4});break}}}
  return o.sort((a,b)=>a.w-b.w)[0]||null}
