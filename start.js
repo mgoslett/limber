@@ -8,6 +8,6 @@ if(self===top&&roomy()){
  addEventListener("resize",fit);fit();
  const f=document.querySelector("iframe");f.src=location.href;f.onload=()=>f.contentWindow.focus();
 }else{
- for(const s of["exercises.js","dial.js","plan.js","app.js"]){const e=document.createElement("script");e.src=s;e.async=false;document.body.append(e)}
+ for(const s of["exercises.js","dial.js","plan.js","backup.js","app.js"]){const e=document.createElement("script");e.src=s;e.async=false;document.body.append(e)}
  if(self===top)addEventListener("resize",()=>{if(roomy())location.reload()});
 }

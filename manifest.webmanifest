@@ -1,2 +1,2 @@
 {"name":"Limber","short_name":"Limber","start_url":"./","scope":"./","display":"standalone","background_color":"#081812","theme_color":"#081812",
-"icons":[{"src":"icons/192.png","sizes":"192x192","type":"image/png"},{"src":"icons/512.png","sizes":"512x512","type":"image/png"},{"src":"icons/512m.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+"icons":[{"src":"icons/swoosh-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/swoosh-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/swoosh-512m.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

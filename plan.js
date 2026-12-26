@@ -9,11 +9,15 @@ const today=(d=new Date())=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}
 /* len, style, goal: last choices. easy: whether easy mode is on. mode: exercises he’s set to "easy" or "full" himself. nudge, ease: how he says it feels.
    pref: times he’s asked to keep. habit: runs of the same change. passed: how often an exercise is swapped out. log: sessions done. plan: today’s list.
    going: a session cut short. tests: every flexibility check, oldest first. part: a check half done today. asked: the day the check was last put off. best: longest streak.
-   opened: full versions the last check brought within reach that he hasn’t tried yet */
-const M=Object.assign({len:15,style:"Dojo",goal:"journey",easy:true,mode:{},nudge:0,ease:0,pref:{},habit:{},passed:{},log:[],plan:null,going:null,tests:[],part:null,asked:0,best:0,opened:[]},read());
-/* names used by earlier versions */
-M.style={Calm:"Zen",Standard:"Dojo",Dynamic:"Samurai"}[M.style]||M.style;if(!STYLES[M.style])M.style="Dojo";if(!GOALS[M.goal])M.goal="journey";
-for(const l of[...M.log.map(x=>x.areas),M.going&&M.going.spent])if(l&&l.spine){l.back=(l.back||0)+l.spine;delete l.spine}
+   opened: full versions the last check brought within reach that he hasn’t tried yet. copied: when he last saved a copy of all this */
+const FRESH=()=>({len:15,style:"Dojo",goal:"journey",easy:true,mode:{},nudge:0,ease:0,pref:{},habit:{},passed:{},log:[],plan:null,going:null,tests:[],part:null,asked:0,best:0,opened:[],copied:0});
+const M={};
+/* Takes in what was stored, from the phone or from a saved copy, by this version or an earlier one. Both come through here, so a copy ages as well as the phone does. */
+function take(d){for(const k in M)delete M[k];Object.assign(M,FRESH(),d);
+ /* names used by earlier versions */
+ M.style={Calm:"Zen",Standard:"Dojo",Dynamic:"Samurai"}[M.style]||M.style;if(!STYLES[M.style])M.style="Dojo";if(!GOALS[M.goal])M.goal="journey";
+ for(const l of[...M.log.map(x=>x.areas),M.going&&M.going.spent])if(l&&l.spine){l.back=(l.back||0)+l.spine;delete l.spine}}
+take(read());
 function read(){try{return JSON.parse(localStorage.getItem("limber"))||{}}catch{return {}}}
 function save(){try{localStorage.setItem("limber",JSON.stringify(M))}catch{}}
 
@@ -24,12 +28,12 @@ const secs=t=>t.reduce((s,x)=>s+x.s+x.gap,0),total=t=>Math.round(secs(t)/60);
 /* Days as whole numbers, so they can be counted whatever the clocks do */
 const dayNo=(t=Date.now())=>{const d=new Date(t);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const spentOf=g=>Object.values(g.spent||{}).reduce((a,b)=>a+b,0);
-function days(){const s=new Set([...M.log,...M.tests].map(x=>dayNo(x.at)));if(M.going&&M.going.at&&spentOf(M.going)>=60)s.add(dayNo(M.going.at));return s}
+function days(m=M){const s=new Set([...m.log,...m.tests].map(x=>dayNo(x.at)));if(m.going&&m.going.at&&spentOf(m.going)>=60)s.add(dayNo(m.going.at));return s}
 /* The streak counts days stretched. One day off doesn't break it; two in a row do. Today only counts against it once it's over. */
-function streak(){const s=days(),t=dayNo(),done=s.has(t);let d=done?t:t-1,n=0,miss=0;for(;;d--){if(s.has(d)){n++;miss=0}else if(++miss>1)break}
- if(n>M.best)M.best=n;return{n,done,risk:n>0&&!done&&!s.has(t-1)}}
+function streak(m=M,t=dayNo()){const s=days(m),done=s.has(t);let d=done?t:t-1,n=0,miss=0;for(;;d--){if(s.has(d)){n++;miss=0}else if(++miss>1)break}
+ if(n>m.best)m.best=n;return{n,done,risk:n>0&&!done&&!s.has(t-1)}}
 const MARKS=[3,7,14,21,30,50,75,100,150,200,300,365],nextMark=n=>MARKS.find(m=>m>n)||Math.ceil((n+1)/100)*100;
-/* The stamp card: whole weeks, Monday to Sunday, ending with this one */
+/* The week's card: whole weeks, Monday to Sunday, ending with this one */
 function card(weeks=1){const s=days(),t=dayNo(),mon=t-(new Date().getDay()+6)%7-7*(weeks-1),first=s.size?Math.min(...s):t;return Array.from({length:7*weeks},(_,i)=>{const d=mon+i;return{l:"MTWTFSS"[i%7],on:s.has(d),now:d===t,later:d>t,before:d<first}})}
 
 /* ---------- the flexibility check ---------- */
